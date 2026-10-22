@@ -370,6 +370,11 @@ function LinearAlgebra.mul!(C::AbstractGPUArray,
                             B::Diagonal{<:Any, <:AbstractGPUArray},
                             α::Number,
                             β::Number)
+    return generic_diagonal_mul!(C, A, B, α, β)
+end
+
+# Shared scaling implementation for backend mul! disambiguations.
+function generic_diagonal_mul!(C, A::Diagonal, B::Diagonal, α, β)
     dc = view(C, LinearAlgebra.diagind(C))
     da = A.diag
     db = B.diag
@@ -460,6 +465,10 @@ function LinearAlgebra.mul!(B::AbstractGPUVecOrMat,
                             A::Union{AbstractGPUArray, Adjoint{T,<:AbstractGPUArray{T}}, Transpose{T,<:AbstractGPUArray{T}}},
                             α::Number,
                             β::Number) where {T}
+    return generic_diagonal_mul!(B, D, A, α, β)
+end
+
+function generic_diagonal_mul!(B, D::Diagonal, A, α, β)
     dd = D.diag
     d = length(dd)
     m, n = size(A, 1), size(A, 2)
@@ -491,6 +500,10 @@ function LinearAlgebra.mul!(B::AbstractGPUVecOrMat,
                             D::Diagonal{<:Any, <:AbstractGPUArray},
                             α::Number,
                             β::Number) where {T}
+    return generic_diagonal_mul!(B, A, D, α, β)
+end
+
+function generic_diagonal_mul!(B, A, D::Diagonal, α, β)
     dd = D.diag
     d = length(dd)
     m, n = size(A, 1), size(A, 2)
