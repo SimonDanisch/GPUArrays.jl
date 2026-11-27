@@ -96,6 +96,9 @@ supported_eltypes() = (Int16, Int32, Int64,
                        ComplexF16, ComplexF32, ComplexF64,
                        Complex{Int16}, Complex{Int32}, Complex{Int64})
 
+# Whether the backend stores selector bytes for isbits-union elements.
+supports_isbits_union(::Type) = true
+
 # derived sparse container types that are supported by the array type
 sparse_types(::Type{AT}) where {AT} = ()
 

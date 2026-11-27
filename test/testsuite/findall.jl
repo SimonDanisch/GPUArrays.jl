@@ -111,8 +111,10 @@ end
         @test isequal(all(f, AT(xs)), all(f, xs))
     end
     # ... also stored in the array
-    for (a, b) in ((missing, true), (missing, false), (true, true))
-        @test isequal(any(AT(Union{Missing,Bool}[a, b])), any([a, b]))
-        @test isequal(all(AT(Union{Missing,Bool}[a, b])), all([a, b]))
+    if supports_isbits_union(AT)
+        for (a, b) in ((missing, true), (missing, false), (true, true))
+            @test isequal(any(AT(Union{Missing,Bool}[a, b])), any([a, b]))
+            @test isequal(all(AT(Union{Missing,Bool}[a, b])), all([a, b]))
+        end
     end
 end
