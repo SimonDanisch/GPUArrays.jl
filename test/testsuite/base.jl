@@ -701,7 +701,8 @@ end
       end
 
       if AT <: AbstractGPUArray
-        @test_throws "cannot reinterpret an `Union{Nothing, Int64}` array to `Float64`, because not all types are bitstypes" reinterpret(Float64, AT([1,nothing]))
+        # A backend without union storage can reject the input at construction.
+        @test_throws Union{ArgumentError,GPUArrays.ReinterpretBitsTypeError} reinterpret(Float64, AT([1, nothing]))
 
         @test_throws "cannot reinterpret a zero-dimensional `Float32` array to `Int128` which is of a different size" reinterpret(Int128, AT(fill(1f0)))
 
