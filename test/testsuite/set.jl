@@ -47,12 +47,14 @@ dups(ET, dims...) = ET <: Complex ? ET.(rand(1:3, dims...), rand(1:3, dims...)) 
     @test compare_exact(unique, AT, rand(Bool, 100))
 
     # isbits unions, including ones with `missing`
-    for x in (Union{Int32, Float32}[Int32(1), 1.0f0, Int32(2), 2.0f0, Int32(1)],
-              Union{Missing, Float32}[1, missing, 2, missing, 1],
-              Union{Missing, ComplexF32}[1, missing, 1im, missing, 1])
-        @test compare_exact(unique, AT, x)
-        @test compare_exact(allunique, AT, x)
-        @test compare_exact(A -> unique(A; dims=1), AT, x)
+    if supports_isbits_union(AT)
+        for x in (Union{Int32, Float32}[Int32(1), 1.0f0, Int32(2), 2.0f0, Int32(1)],
+                  Union{Missing, Float32}[1, missing, 2, missing, 1],
+                  Union{Missing, ComplexF32}[1, missing, 1im, missing, 1])
+            @test compare_exact(unique, AT, x)
+            @test compare_exact(allunique, AT, x)
+            @test compare_exact(A -> unique(A; dims=1), AT, x)
+        end
     end
 
     # elements without `isless` are not supported (Base handles them by hashing)
@@ -91,11 +93,13 @@ end
     @test compare_exact(issubset, AT, [-1], UInt[1])
     @test compare_exact(intersect, AT, ComplexF32[1, 2im], Float32[1, 2])
     # isbits unions
-    m = Union{Missing, Float32}[1, missing, 3]
-    mc = Union{Missing, ComplexF32}[1, missing, 2im]
-    for (x, y) in ((Float32[1, 2], m), (m, Float32[1, 2]), (ComplexF32[1, 2im], mc), (mc, Float32[1]))
-        for f in (union, intersect, setdiff, symdiff)
-            @test compare_exact(f, AT, x, y)
+    if supports_isbits_union(AT)
+        m = Union{Missing, Float32}[1, missing, 3]
+        mc = Union{Missing, ComplexF32}[1, missing, 2im]
+        for (x, y) in ((Float32[1, 2], m), (m, Float32[1, 2]), (ComplexF32[1, 2im], mc), (mc, Float32[1]))
+            for f in (union, intersect, setdiff, symdiff)
+                @test compare_exact(f, AT, x, y)
+            end
         end
     end
 
@@ -111,7 +115,9 @@ end
     @test compare_exact(issubset, AT, [0.0f0; r], [-0.0f0; r])
     @test compare_exact(isdisjoint, AT, [NaN32; r], [NaN32; r .+ 200])
     @test compare_exact(isdisjoint, AT, [0.0f0; r], [-0.0f0; r .+ 200])
-    mr = Union{Missing, Float32}[missing; r]
-    @test compare_exact(issubset, AT, mr, [mr; 200])
-    @test compare_exact(isdisjoint, AT, mr, [missing; r .+ 200])
+    if supports_isbits_union(AT)
+        mr = Union{Missing, Float32}[missing; r]
+        @test compare_exact(issubset, AT, mr, [mr; 200])
+        @test compare_exact(isdisjoint, AT, mr, [missing; r .+ 200])
+    end
 end
